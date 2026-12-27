@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Số học: ước, nguyên tố, ƯCLN</title><style>body{font:18px/1.6 -apple-system,Helvetica,Arial,sans-serif;color:#111;background:#fff;margin:0 auto;max-width:42em;padding:1em 1.1em 3em}
+a{color:#111}h1{font-size:1.6em;line-height:1.25;margin:.4em 0 .5em}h2{font-size:1.2em;margin:1.8em 0 .4em}p{margin:.5em 0}
+ul{padding-left:1.2em;margin:.4em 0}li{margin:.3em 0}.top{font-size:.9em}.mo{border-left:4px solid #111;padding-left:.8em;margin:1em 0}
+.tb{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:.6em 0}td,th{border:1px solid #888;padding:.4em .6em;text-align:left;vertical-align:top}
+pre{background:#f3f3f3;padding:.8em;overflow-x:auto;font-size:.8em;line-height:1.45}details{border-top:1px solid #bbb;padding:.6em 0}summary{cursor:pointer;font-weight:bold}
+.nay{background:#111;color:#fff;padding:.9em 1em;margin:1em 0}.nay a{color:#fff}.nay td{border-color:#fff}tr.on td{font-weight:bold;background:#eee}
+button{font:inherit;padding:.5em 1em;border:2px solid #111;background:#fff;color:#111}button.ok{background:#111;color:#fff}.nx{margin-top:2em}</style></head><body><p class="top"><a href="./">Lộ trình</a> / Tin, bài 2</p><h1>Số học: ước, nguyên tố, ƯCLN</h1><h2>Kiểm tra nguyên tố O(√n)</h2><pre>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+bool nguyenTo(long long n) {
+    if (n &lt; 2) return false;
+    for (long long i = 2; i * i &lt;= n; i++)
+        if (n % i == 0) return false;
+    return true;
+}
+int main() {
+    long long n;
+    cin &gt;&gt; n;
+    cout &lt;&lt; (nguyenTo(n) ? &quot;YES&quot; : &quot;NO&quot;);
+}</pre><p>Ví dụ, nhập:</p><pre>1000003</pre><p>Kết quả: YES</p><p>Ví dụ, nhập:</p><pre>1</pre><p>Kết quả: NO</p><h2>Sàng nguyên tố</h2><p>Đếm số nguyên tố không vượt quá n, n tới 10⁷.</p><pre>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    vector&lt;char&gt; hop(n + 1, 0);
+    int dem = 0;
+    for (int i = 2; i &lt;= n; i++) {
+        if (hop[i]) continue;
+        dem++;
+        for (long long j = 1LL * i * i; j &lt;= n; j += i) hop[j] = 1;
+    }
+    cout &lt;&lt; dem;
+}</pre><p>Ví dụ, nhập:</p><pre>100</pre><p>Kết quả: 25</p><h2>ƯCLN, BCNN</h2><ul><li>Euclid: gcd(a, b) = gcd(b, a mod b). C++17 có sẵn gcd(a, b).</li><li>lcm = a / gcd(a, b) * b. <b>Chia trước, nhân sau</b> để tránh tràn.</li></ul><h2>Số ước và phân tích</h2><p>Nếu n = p^a · q^b thì số ước là (a + 1)(b + 1).</p><pre>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main() {
+    long long n, uoc = 1;
+    cin &gt;&gt; n;
+    for (long long p = 2; p * p &lt;= n; p++) {
+        int mu = 0;
+        while (n % p == 0) { n /= p; mu++; }
+        uoc *= mu + 1;
+    }
+    if (n &gt; 1) uoc *= 2;
+    cout &lt;&lt; uoc;
+}</pre><p>Ví dụ, nhập:</p><pre>360</pre><p>Kết quả: 24</p><p>Ví dụ, nhập:</p><pre>97</pre><p>Kết quả: 2</p><h2>Tự làm</h2><details><summary>Đếm các số từ 1 đến n (n ≤ 10¹²) có đúng 3 ước</summary><p>Đó là bình phương của số nguyên tố. Đếm số nguyên tố ≤ √n bằng sàng tới 10⁶.</p></details><details><summary>Tìm chữ số tận cùng của 7^2027</summary><p>Chu kì 7, 9, 3, 1. 2027 chia 4 dư 3 nên tận cùng là 3.</p></details><div class="nx"><button id="x"></button><p><a href="i3.html">Bài tiếp: Mảng, đếm và tổng tiền tố</a></p></div><script>var k='xong-i2',x=document.getElementById('x');function s(){var d=localStorage.getItem(k);x.className=d?'ok':'';x.textContent=d?'Đã học xong':'Đánh dấu đã học'}x.onclick=function(){localStorage.getItem(k)?localStorage.removeItem(k):localStorage.setItem(k,1);s()};s()</script></body></html>

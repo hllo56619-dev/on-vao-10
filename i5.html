@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Xử lý xâu kí tự</title><style>body{font:18px/1.6 -apple-system,Helvetica,Arial,sans-serif;color:#111;background:#fff;margin:0 auto;max-width:42em;padding:1em 1.1em 3em}
+a{color:#111}h1{font-size:1.6em;line-height:1.25;margin:.4em 0 .5em}h2{font-size:1.2em;margin:1.8em 0 .4em}p{margin:.5em 0}
+ul{padding-left:1.2em;margin:.4em 0}li{margin:.3em 0}.top{font-size:.9em}.mo{border-left:4px solid #111;padding-left:.8em;margin:1em 0}
+.tb{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:.6em 0}td,th{border:1px solid #888;padding:.4em .6em;text-align:left;vertical-align:top}
+pre{background:#f3f3f3;padding:.8em;overflow-x:auto;font-size:.8em;line-height:1.45}details{border-top:1px solid #bbb;padding:.6em 0}summary{cursor:pointer;font-weight:bold}
+.nay{background:#111;color:#fff;padding:.9em 1em;margin:1em 0}.nay a{color:#fff}.nay td{border-color:#fff}tr.on td{font-weight:bold;background:#eee}
+button{font:inherit;padding:.5em 1em;border:2px solid #111;background:#fff;color:#111}button.ok{background:#111;color:#fff}.nx{margin-top:2em}</style></head><body><p class="top"><a href="./">Lộ trình</a> / Tin, bài 5</p><h1>Xử lý xâu kí tự</h1><h2>Công cụ</h2><ul><li>s.size(), s.substr(vị trí, độ dài), s.find(t), reverse, to_string, stoll.</li><li>Đọc cả dòng: getline(cin, s). Sau cin &gt;&gt; n phải có cin.ignore().</li><li>Chữ số sang số: c − '0'. Vị trí trong bảng chữ cái: c − 'a'.</li></ul><h2>Đếm kí tự và xâu đối xứng</h2><p>Xâu sắp lại được thành đối xứng khi có <b>không quá một</b> kí tự xuất hiện lẻ lần.</p><pre>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main() {
+    string s;
+    cin &gt;&gt; s;
+    int d[26] = {0}, le = 0;
+    for (char c : s) d[c - &#x27;a&#x27;]++;
+    for (int x : d) le += x % 2;
+    cout &lt;&lt; (le &lt;= 1 ? &quot;YES&quot; : &quot;NO&quot;);
+}</pre><p>Ví dụ, nhập:</p><pre>carrace</pre><p>Kết quả: YES</p><p>Ví dụ, nhập:</p><pre>hello</pre><p>Kết quả: NO</p><h2>Cộng hai số rất lớn</h2><p>Khi số có hàng trăm chữ số, cộng từng chữ số từ phải sang.</p><pre>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main() {
+    string a, b, kq;
+    cin &gt;&gt; a &gt;&gt; b;
+    int i = a.size() - 1, j = b.size() - 1, nho = 0;
+    while (i &gt;= 0 || j &gt;= 0 || nho) {
+        int t = nho;
+        if (i &gt;= 0) t += a[i--] - &#x27;0&#x27;;
+        if (j &gt;= 0) t += b[j--] - &#x27;0&#x27;;
+        kq += char(&#x27;0&#x27; + t % 10);
+        nho = t / 10;
+    }
+    reverse(kq.begin(), kq.end());
+    cout &lt;&lt; kq;
+}</pre><p>Ví dụ, nhập:</p><pre>99999999999999999999 1</pre><p>Kết quả: 100000000000000000000</p><h2>Tự làm</h2><details><summary>Nén xâu: aaabbc thành a3b2c1. Nêu cách làm</summary><p>Duyệt với chỉ số i; dùng j chạy tới khi khác s[i]; in s[i] và j − i; gán i = j. O(n).</p></details><details><summary>Xoá k chữ số của một số để số còn lại lớn nhất</summary><p>Dùng ngăn xếp: khi đỉnh nhỏ hơn chữ số mới và còn lượt xoá thì bỏ đỉnh. Cuối cùng cắt bớt phần đuôi nếu còn lượt.</p></details><div class="nx"><button id="x"></button><p><a href="i6.html">Bài tiếp: Đệ quy và quay lui</a></p></div><script>var k='xong-i5',x=document.getElementById('x');function s(){var d=localStorage.getItem(k);x.className=d?'ok':'';x.textContent=d?'Đã học xong':'Đánh dấu đã học'}x.onclick=function(){localStorage.getItem(k)?localStorage.removeItem(k):localStorage.setItem(k,1);s()};s()</script></body></html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Quy hoạch động cơ bản</title><style>body{font:18px/1.6 -apple-system,Helvetica,Arial,sans-serif;color:#111;background:#fff;margin:0 auto;max-width:42em;padding:1em 1.1em 3em}
+a{color:#111}h1{font-size:1.6em;line-height:1.25;margin:.4em 0 .5em}h2{font-size:1.2em;margin:1.8em 0 .4em}p{margin:.5em 0}
+ul{padding-left:1.2em;margin:.4em 0}li{margin:.3em 0}.top{font-size:.9em}.mo{border-left:4px solid #111;padding-left:.8em;margin:1em 0}
+.tb{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:.6em 0}td,th{border:1px solid #888;padding:.4em .6em;text-align:left;vertical-align:top}
+pre{background:#f3f3f3;padding:.8em;overflow-x:auto;font-size:.8em;line-height:1.45}details{border-top:1px solid #bbb;padding:.6em 0}summary{cursor:pointer;font-weight:bold}
+.nay{background:#111;color:#fff;padding:.9em 1em;margin:1em 0}.nay a{color:#fff}.nay td{border-color:#fff}tr.on td{font-weight:bold;background:#eee}
+button{font:inherit;padding:.5em 1em;border:2px solid #111;background:#fff;color:#111}button.ok{background:#111;color:#fff}.nx{margin-top:2em}</style></head><body><p class="top"><a href="./">Lộ trình</a> / Tin, bài 7</p><h1>Quy hoạch động cơ bản</h1><h2>Bốn câu hỏi</h2><ul><li>dp[i] nghĩa là gì? Viết bằng một câu.</li><li>Tính dp[i] từ các trạng thái nhỏ hơn nào?</li><li>Giá trị ban đầu là gì?</li><li>Đáp án nằm ở đâu?</li></ul><h2>Cái túi 0/1</h2><p>n vật, vật i nặng w, giá trị v, túi chứa tối đa W. dp[j]: giá trị lớn nhất khi sức chứa j. Duyệt j <b>giảm dần</b> để mỗi vật dùng một lần.</p><pre>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main() {
+    int n, W;
+    cin &gt;&gt; n &gt;&gt; W;
+    vector&lt;long long&gt; dp(W + 1, 0);
+    for (int i = 0; i &lt; n; i++) {
+        int w;
+        long long v;
+        cin &gt;&gt; w &gt;&gt; v;
+        for (int j = W; j &gt;= w; j--)
+            dp[j] = max(dp[j], dp[j - w] + v);
+    }
+    cout &lt;&lt; dp[W];
+}</pre><p>Ví dụ, nhập:</p><pre>3 5
+2 3
+3 4
+4 5</pre><p>Kết quả: 7</p><h2>Dãy con tăng dài nhất O(n log n)</h2><pre>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main() {
+    int n;
+    cin &gt;&gt; n;
+    vector&lt;int&gt; d;
+    for (int i = 0; i &lt; n; i++) {
+        int x;
+        cin &gt;&gt; x;
+        auto it = lower_bound(d.begin(), d.end(), x);
+        if (it == d.end()) d.push_back(x);
+        else *it = x;
+    }
+    cout &lt;&lt; d.size();
+}</pre><p>Ví dụ, nhập:</p><pre>6
+5 1 4 2 3 6</pre><p>Kết quả: 4</p><h2>Xâu con chung dài nhất</h2><p>dp[i][j] là độ dài tốt nhất của i kí tự đầu xâu a và j kí tự đầu xâu b. Nếu a[i] = b[j]: dp[i−1][j−1] + 1. Ngược lại: max(dp[i−1][j], dp[i][j−1]).</p><h2>Tự làm</h2><details><summary>Leo n bậc thang, mỗi lần 1, 2 hoặc 3 bậc. Có mấy cách với n = 5?</summary><p>f(0) = 1, f(1) = 1, f(2) = 2, f(3) = 4, f(4) = 7, f(5) = 13.</p></details><details><summary>Đổi số tiền S bằng ít đồng xu nhất với các mệnh giá cho trước, dùng lại được</summary><p>dp[0] = 0, còn lại vô cùng. dp[s] = min(dp[s − c] + 1). Duyệt s tăng dần.</p></details><div class="nx"><button id="x"></button><p><a href="i8.html">Bài tiếp: Toán cho chuyên Tin</a></p></div><script>var k='xong-i7',x=document.getElementById('x');function s(){var d=localStorage.getItem(k);x.className=d?'ok':'';x.textContent=d?'Đã học xong':'Đánh dấu đã học'}x.onclick=function(){localStorage.getItem(k)?localStorage.removeItem(k):localStorage.setItem(k,1);s()};s()</script></body></html>

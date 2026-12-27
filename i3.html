@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Mảng, đếm và tổng tiền tố</title><style>body{font:18px/1.6 -apple-system,Helvetica,Arial,sans-serif;color:#111;background:#fff;margin:0 auto;max-width:42em;padding:1em 1.1em 3em}
+a{color:#111}h1{font-size:1.6em;line-height:1.25;margin:.4em 0 .5em}h2{font-size:1.2em;margin:1.8em 0 .4em}p{margin:.5em 0}
+ul{padding-left:1.2em;margin:.4em 0}li{margin:.3em 0}.top{font-size:.9em}.mo{border-left:4px solid #111;padding-left:.8em;margin:1em 0}
+.tb{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:.6em 0}td,th{border:1px solid #888;padding:.4em .6em;text-align:left;vertical-align:top}
+pre{background:#f3f3f3;padding:.8em;overflow-x:auto;font-size:.8em;line-height:1.45}details{border-top:1px solid #bbb;padding:.6em 0}summary{cursor:pointer;font-weight:bold}
+.nay{background:#111;color:#fff;padding:.9em 1em;margin:1em 0}.nay a{color:#fff}.nay td{border-color:#fff}tr.on td{font-weight:bold;background:#eee}
+button{font:inherit;padding:.5em 1em;border:2px solid #111;background:#fff;color:#111}button.ok{background:#111;color:#fff}.nx{margin-top:2em}</style></head><body><p class="top"><a href="./">Lộ trình</a> / Tin, bài 3</p><h1>Mảng, đếm và tổng tiền tố</h1><h2>Tổng tiền tố</h2><p>p[i] = a[1] + … + a[i]. Tổng đoạn [l, r] = p[r] − p[l − 1]. Mỗi truy vấn O(1).</p><pre>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main() {
+    int n, q;
+    cin &gt;&gt; n &gt;&gt; q;
+    vector&lt;long long&gt; p(n + 1, 0);
+    for (int i = 1; i &lt;= n; i++) {
+        long long x;
+        cin &gt;&gt; x;
+        p[i] = p[i - 1] + x;
+    }
+    while (q--) {
+        int l, r;
+        cin &gt;&gt; l &gt;&gt; r;
+        cout &lt;&lt; p[r] - p[l - 1] &lt;&lt; &quot;\n&quot;;
+    }
+}</pre><p>Ví dụ, nhập:</p><pre>5 2
+1 2 3 4 5
+2 4
+1 5</pre><p>Kết quả: 9 15</p><h2>Đếm bằng map</h2><p>Đếm số đoạn con có tổng bằng k: với mỗi p[i], cần biết trước đó có bao nhiêu p[j] = p[i] − k.</p><pre>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main() {
+    int n;
+    long long k, s = 0, kq = 0;
+    cin &gt;&gt; n &gt;&gt; k;
+    map&lt;long long, long long&gt; dem;
+    dem[0] = 1;
+    for (int i = 0; i &lt; n; i++) {
+        long long x;
+        cin &gt;&gt; x;
+        s += x;
+        auto it = dem.find(s - k);
+        if (it != dem.end()) kq += it-&gt;second;
+        dem[s]++;
+    }
+    cout &lt;&lt; kq;
+}</pre><p>Ví dụ, nhập:</p><pre>5 3
+1 2 1 2 3</pre><p>Kết quả: 4</p><h2>Đoạn con có tổng lớn nhất (Kadane)</h2><p>Duyệt từ trái: hienTai = max(x, hienTai + x); kq = max(kq, hienTai). O(n), đúng cả khi mọi số âm nếu khởi tạo bằng phần tử đầu.</p><h2>Tự làm</h2><details><summary>Đếm đoạn con có tổng chia hết cho m</summary><p>Đếm số dư của p[i] theo m (đưa về không âm). Hai tiền tố cùng dư tạo một đoạn. Đáp án là tổng c(c − 1)/2, nhớ tính cả p[0] = 0.</p></details><details><summary>Mảng có n − 1 số khác nhau từ 1 đến n. Tìm số thiếu, chỉ dùng O(1) bộ nhớ</summary><p>n(n + 1)/2 trừ tổng các số, dùng long long.</p></details><div class="nx"><button id="x"></button><p><a href="i4.html">Bài tiếp: Sắp xếp, tìm kiếm nhị phân, hai con trỏ</a></p></div><script>var k='xong-i3',x=document.getElementById('x');function s(){var d=localStorage.getItem(k);x.className=d?'ok':'';x.textContent=d?'Đã học xong':'Đánh dấu đã học'}x.onclick=function(){localStorage.getItem(k)?localStorage.removeItem(k):localStorage.setItem(k,1);s()};s()</script></body></html>
