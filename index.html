@@ -21,20 +21,25 @@ var D={"w0": "2026-12-28", "khung": [{"k": "a", "thu": 2, "mon": "tin", "loai": 
 function $(i){return document.getElementById(i)}
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 // Phiếu của mình: vẽ thẳng các trang PDF lên màn hình; lỗi thì chuyển sang mở file PDF
-function phieu(v){
+function phieu(v,trang){ // trang: chỉ vẽ một trang (luyện chữ), bỏ trống là vẽ hết
  var P=$('ph'),J='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/',s=document.createElement('script');
  $('t').hidden=$('mon').hidden=true;$('mo').textContent='Mở file PDF để tải hoặc in';$('mo').className='phu';$('xem').insertBefore($('ok'),$('mo'));P.innerHTML='<p>Đang mở phiếu…</p>';P.hidden=false;
  function loi(){location.replace(v.u)}
  s.onerror=loi;s.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc=J+'pdf.worker.min.js';
   pdfjsLib.getDocument(v.u).promise.then(function(d){P.innerHTML='';
-   var i=0;(function tiep(){if(++i>d.numPages){P.setAttribute('data-xong',d.numPages);return}
+   var i=trang?trang-1:0,het=trang||d.numPages;(function tiep(){if(++i>het){P.setAttribute('data-xong',het);return}
     return d.getPage(i).then(function(g){var a=g.getViewport({scale:1}),r=Math.min(2200,Math.max(1100,P.clientWidth*(window.devicePixelRatio||1)*1.5))/a.width,w=g.getViewport({scale:r}),c=document.createElement('canvas');
      c.width=w.width;c.height=w.height;c.setAttribute('aria-label','Trang '+i);P.appendChild(c);return g.render({canvasContext:c.getContext('2d'),viewport:w}).promise}).then(tiep)})()}).catch(loi)};
  s.src=J+'pdf.min.js';document.body.appendChild(s)}
 function put(k,v){try{v?localStorage.setItem(k,1):localStorage.removeItem(k)}catch(e){}}
 var TEN={toan:'Toán',van:'Văn',anh:'Anh',tin:'Tin'},THU=['','','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ nhật'];
 var q=location.search.slice(1),m=/^([a-j])(\d+)$/.exec(q),v=m&&D.b[m[1]][m[2]-1];
-if(q==='chu')return location.replace(D.chu);
+// Luyện chữ: ?chu là trang của hôm nay, ?l3 là cả tuần 3
+var lc=/^l(\d+)$/.exec(q);
+if(q.split('&')[0]==='chu'||lc){var z=/ngay=(\d+)-(\d+)-(\d+)/.exec(q),a=z?new Date(Date.UTC(+z[1],z[2]-1,+z[3])):new Date(Date.now()+252e5),o=D.w0.split('-'),W1=Date.UTC(+o[0],o[1]-1,+o[2]);
+ var tu=lc?+lc[1]:Math.max(1,Math.min(22,Math.floor((a.getTime()-W1)/6048e5)+1));document.title='Luyện chữ, tuần '+tu;
+ $('tr').hidden=$('nh').hidden=$('da').hidden=true;$('goc').href=lc?'?chu':'?l'+tu;$('mo').href='pdf/l'+tu+'.pdf';$('goc').textContent=lc?'Chỉ trang hôm nay':'Xem cả tuần '+tu;$('xem').hidden=false;
+ phieu({u:'pdf/l'+tu+'.pdf'},lc?0:a.getUTCDay()||7);$('ok').hidden=true;return}
 if(v&&v.g==='web')return location.replace(v.u);
 if(v){ // Thẻ của một buổi; tài liệu mở nguyên trang bằng trình xem của Google
  var own=/^pdf\//.test(v.u),K;D.khung.forEach(function(k){if(k.k===m[1])K=k});
@@ -51,9 +56,9 @@ function dm(t){t=new Date(t);return t.getUTCDate()+'/'+(t.getUTCMonth()+1)}
 function row(k,i){var v=D.b[k.k][i],id=k.k+(i+1),x=get('x-'+id);
  return'<div class="b'+(x?' xong':'')+'"><input type="checkbox" aria-label="Đã xong: '+v.t+'" data-x="'+id+'"'+(x?' checked':'')+'><a href="'+(v.g==='web'?v.u:'?'+id)+'"><b>'+v.t+'</b><small>'+THU[k.thu]+', '+TEN[k.mon]+', '+k.loai.toLowerCase()+(v.tr?', trang '+v.tr:/^pdf/.test(v.u)?', '+v.n+' trang':'')+'</small></a></div>'}
 function wk(i,f){return D.khung.filter(f||function(){return 1}).map(function(k){return row(k,i)}).join('')}
-var nay=wk(i,function(k){return k.thu===thu}),h='<h1>'+THU[thu]+', '+dm(d)+'</h1><p class="mo">Tuần '+(i+1)+' trên '+N+'. Bấm vào bài để mở tài liệu.</p>'+(nay||'<p>Hôm nay không có bài ôn, chỉ làm bài tập về nhà.</p>')+'<h2>Lộ trình</h2>';
-for(var j=0;j<N;j++)h+='<details'+(j===i?' open':'')+'><summary>Tuần '+(j+1)+', '+dm(W+j*6048e5)+' – '+dm(W+j*6048e5+5184e5)+'</summary>'+wk(j)+'</details>';
-h+='<p class="mo">Ngày thi 2027 tạm tính cuối tháng 5 như năm trước, có lịch chính thức cần chỉnh lại. <a href="'+D.chu+'">Mẫu chữ viết tay</a></p>';
+var nay=wk(i,function(k){return k.thu===thu}),h='<h1>'+THU[thu]+', '+dm(d)+'</h1><p class="mo">Tuần '+(i+1)+' trên '+N+'. Bấm vào bài để mở tài liệu.</p>'+(nay||'<p>Hôm nay không có bài ôn, chỉ làm bài tập về nhà.</p>')+'<div class="b"><a href="?chu"><b>Luyện chữ viết nhanh</b><small>Trang của hôm nay</small></a></div>'+'<h2>Lộ trình</h2>';
+for(var j=0;j<N;j++)h+='<details'+(j===i?' open':'')+'><summary>Tuần '+(j+1)+', '+dm(W+j*6048e5)+' – '+dm(W+j*6048e5+5184e5)+'</summary>'+wk(j)+'<div class="b"><a href="?l'+(j+1)+'"><b>Luyện chữ viết nhanh</b><small>Mỗi ngày 1 trang, 10–20 phút</small></a></div></details>';
+h+='<p class="mo">Ngày thi 2027 tạm tính cuối tháng 5 như năm trước, có lịch chính thức cần chỉnh lại.</p>';
 $('home').innerHTML=h;$('home').hidden=false;
 $('home').onchange=function(e){var x=e.target.getAttribute('data-x');if(!x)return;put('x-'+x,e.target.checked);[].forEach.call(document.querySelectorAll('[data-x="'+x+'"]'),function(c){c.checked=e.target.checked;c.parentNode.className='b'+(c.checked?' xong':'')})};
 })();
